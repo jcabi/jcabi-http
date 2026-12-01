@@ -8,7 +8,7 @@
   <parent>
     <groupId>com.jcabi</groupId>
     <artifactId>jcabi</artifactId>
-    <version>1.45.0</version>
+    <version>1.46.0</version>
   </parent>
   <artifactId>jcabi-http</artifactId>
   <version>2.0-SNAPSHOT</version>
@@ -103,7 +103,7 @@
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-params</artifactId>
-      <version>5.14.4</version>
+      <version>5.14.5</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -244,7 +244,7 @@
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-core</artifactId>
-      <version>5.24.0</version>
+      <version>5.25.0</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -299,7 +299,7 @@
       <dependency>
         <groupId>org.junit</groupId>
         <artifactId>junit-bom</artifactId>
-        <version>5.14.4</version>
+        <version>5.14.5</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
