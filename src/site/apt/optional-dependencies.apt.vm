@@ -51,16 +51,22 @@ Optional Dependencies
 
 +--
 <dependency>
-  <groupId>com.fasterxml.jackson.core</groupId>
+  <groupId>tools.jackson.core</groupId>
     <artifactId>jackson-core</artifactId>
-    <version>2.7.6</version>
+    <version>3.3.0</version>
 </dependency>
 <dependency>
-  <groupId>com.fasterxml.jackson.core</groupId>
+  <groupId>tools.jackson.core</groupId>
     <artifactId>jackson-databind</artifactId>
-    <version>2.7.6</version>
+    <version>3.3.0</version>
 </dependency>
 +--
+
+  Jackson 3 requires Java 17 or newer. Its node classes are in
+  <<<tools.jackson.databind>>> (including <<<node.ArrayNode>>> and
+  <<<node.ObjectNode>>>). Code using Jackson 2 node types must update imports
+  and recompile. <<<JsonReader>>> continues to report parsing errors as
+  <<<IOException>>>, with the Jackson exception as the cause.
 
   Use of {{{./apidocs-${project.version}/com/jcabi/http/response/XmlResponse.html}<<<XmlResponse>>>}}
   will require the following dependencies, as well as the Hamcrest dependencies below:

@@ -4,7 +4,6 @@
  */
 package com.jcabi.http.response;
 
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.jcabi.http.request.FakeRequest;
 import java.io.IOException;
 import org.hamcrest.MatcherAssert;
@@ -12,6 +11,7 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import tools.jackson.databind.node.ArrayNode;
 
 /**
  * Test case for {@link JacksonResponse}.
@@ -38,7 +38,7 @@ final class JacksonResponseTest {
             ),
             () -> MatcherAssert.assertThat(
                 "should be '€'",
-                response.json().read().path("bar").asText(),
+                response.json().read().path("bar").asString(),
                 Matchers.equalTo("€")
             )
         );
@@ -56,7 +56,7 @@ final class JacksonResponseTest {
             new FakeRequest().withBody(
                 String.format("{\"test\":%n\"\037blah�cwhoa\0!\"}")
             ).fetch().as(JacksonResponse.class)
-                .json().readObject().get("test").asText(),
+                .json().readObject().get("test").asString(),
             Matchers.is("\037blah�cwhoa\0!")
         );
     }
@@ -80,7 +80,7 @@ final class JacksonResponseTest {
             Matchers.hasProperty(
                 "message",
                 Matchers.containsString(
-                    "was expecting double-quote to start field name"
+                    "was expecting double-quote to start property name"
                 )
             )
         );
@@ -146,10 +146,10 @@ final class JacksonResponseTest {
             .json().readArray();
         Assertions.assertAll(
             () -> MatcherAssert.assertThat(
-                "should be 'one'", array.get(0).asText(), Matchers.is("one")
+                "should be 'one'", array.get(0).asString(), Matchers.is("one")
             ),
             () -> MatcherAssert.assertThat(
-                "should be 'two'", array.get(1).asText(), Matchers.is("two")
+                "should be 'two'", array.get(1).asString(), Matchers.is("two")
             )
         );
     }
@@ -215,7 +215,7 @@ final class JacksonResponseTest {
             new FakeRequest()
                 .withBody("{\"hooray\": \"Got milk?\"}")
                 .fetch().as(JacksonResponse.class)
-                .json().readObject().get("hooray").asText(),
+                .json().readObject().get("hooray").asString(),
             Matchers.is("Got milk?")
         );
     }
