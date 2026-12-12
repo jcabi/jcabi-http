@@ -169,10 +169,12 @@ final class XmlResponseTest {
      */
     @Test
     void rejectsMalformedXml() throws Exception {
-        final XmlResponse response = new XmlResponse(
-            new FakeRequest().withBody("<root>").fetch()
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> new XmlResponse(
+                new FakeRequest().withBody("<root>").fetch()
+            ).xml()
         );
-        Assertions.assertThrows(IllegalArgumentException.class, response::xml);
     }
 
     /**
