@@ -69,34 +69,36 @@ Optional Dependencies
 <dependency>
   <groupId>com.jcabi</groupId>
   <artifactId>jcabi-matchers</artifactId>
-  <version>1.1</version>
+  <version>1.9.0</version>
 </dependency>
 <dependency>
   <groupId>com.jcabi</groupId>
   <artifactId>jcabi-xml</artifactId>
-  <version>0.7.8</version>
+  <version>0.37.1</version>
 </dependency>
 <dependency>
-  <groupId>javax.xml.bind</groupId>
-  <artifactId>jaxb-api</artifactId>
-  <version>2.2.11</version>
-</dependency>
-<dependency>
-  <groupId>javax.xml.bind</groupId>
-  <artifactId>jsr173_api</artifactId>
-  <version>1.0</version>
-</dependency>
-<dependency>
-  <groupId>net.sourceforge.saxon</groupId>
-  <artifactId>saxon</artifactId>
-  <version>9.1.0.8</version>
-</dependency>
-<dependency>
-  <groupId>net.sourceforge.saxon</groupId>
-  <artifactId>saxon</artifactId>
-  <version>9.1.0.8</version>
+  <groupId>net.sf.saxon</groupId>
+  <artifactId>Saxon-HE</artifactId>
+  <version>12.10</version>
 </dependency>
 +--
+
+  {{{https://www.saxonica.com/download/java.html}Saxon-HE 12.10}} is the
+  Saxonica-recommended stable production release. Its main JAR includes DOM
+  support, so the legacy <<<net.sourceforge.saxon:saxon>>> dependency and its
+  <<<dom>>> classifier are no longer needed. Keep Saxon-HE's transitive
+  dependencies (including XML Resolver) on the runtime classpath. These XML
+  dependencies remain optional: applications using <<<XmlResponse>>> must
+  declare them explicitly.
+
+  <<<jcabi-xml>>> discovers its XPath processor through JAXP. To use Saxon for
+  XPath 2.0 and later functions, select its factory when starting the JVM:
+
++--
+-Djavax.xml.xpath.XPathFactory:http://java.sun.com/jaxp/xpath/dom=net.sf.saxon.xpath.XPathFactoryImpl
++--
+
+  Without this setting, the JDK's XPath 1.0 processor may be selected instead.
 
   Use of the {{{./apidocs-${project.version}/com/jcabi/http/mock/package-summary.html}<<<com.jcabi.http.mock>>>}}
   classes will require the following dependencies, as well as the Hamcrest
@@ -134,13 +136,8 @@ Optional Dependencies
 +--
 <dependency>
   <groupId>org.hamcrest</groupId>
-  <artifactId>hamcrest-library</artifactId>
-  <version>1.3</version>
-</dependency>
-<dependency>
-  <groupId>org.hamcrest</groupId>
-  <artifactId>hamcrest-core</artifactId>
-  <version>1.3</version>
+  <artifactId>hamcrest</artifactId>
+  <version>3.0</version>
 </dependency>
 +--
 
