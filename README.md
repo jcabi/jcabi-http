@@ -38,6 +38,12 @@ public class Main {
 }
 ```
 
+`JacksonResponse` uses Jackson 3. Add `tools.jackson.core:jackson-databind`
+and `tools.jackson.core:jackson-core` (3.3.0) to use it. Update Jackson node
+imports from `com.fasterxml.jackson.databind` to `tools.jackson.databind`
+and recompile when upgrading from Jackson 2. JSON parsing errors still surface
+as `IOException`, with the Jackson exception as their cause.
+
 ## How to contribute?
 
 Fork the repository, make changes, submit a pull request.
@@ -50,4 +56,5 @@ Please run Maven build before submitting a pull request:
 mvn clean install -Pqulice
 ```
 
-Make sure you're using Maven 3.6+ and Java 8+.
+Make sure you're using Maven 3.6+ and Java 21+ to build and run the tests.
+The library targets Java 17; Jackson 3 requires Java 17 or newer.

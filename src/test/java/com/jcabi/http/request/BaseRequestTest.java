@@ -9,6 +9,7 @@ import com.jcabi.http.Wire;
 import com.jcabi.http.mock.MkAnswer;
 import com.jcabi.http.mock.MkContainer;
 import com.jcabi.http.mock.MkGrizzlyContainer;
+import com.jcabi.http.wire.AutoRedirectingWire;
 import com.jcabi.immutable.ArrayMap;
 import jakarta.json.Json;
 import jakarta.ws.rs.core.HttpHeaders;
@@ -206,6 +207,21 @@ final class BaseRequestTest {
             "should be match to 'foo1=bar1&foo2=bar2&foo3=bar3&foo4=bar4'",
             srv.take().body(),
             Matchers.is("foo1=bar1&foo2=bar2&foo3=bar3&foo4=bar4")
+        );
+    }
+
+    /**
+     * Wire constructors with primitive arguments still match boxed values.
+     *
+     * @throws IOException If the fake request fails
+     */
+    @Test
+    void decoratesWireWithPrimitiveArgument() throws IOException {
+        MatcherAssert.assertThat(
+            "A primitive constructor argument must accept its boxed value",
+            new FakeRequest().withBody("wrapped")
+                .through(AutoRedirectingWire.class, 2).fetch().body(),
+            Matchers.is("wrapped")
         );
     }
 
