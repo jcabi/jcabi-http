@@ -46,3 +46,23 @@ String name = new JdkRequest("http://my.example.com")
   Read also about
   {{{./apidocs-${project.version}/com/jcabi/http/response/RestResponse.html}<<<RestResponse>>>}},
   which helps you to manage default HTTP response concepts.
+
+  To use Jackson 3 tree nodes, select <<<JacksonResponse>>> instead:
+
++--
+import tools.jackson.databind.node.ObjectNode;
+
+ObjectNode document = new JdkRequest("http://my.example.com")
+  .fetch()
+  .as(JacksonResponse.class)
+  .json()
+  .readObject();
+String name = document.get("name").asString();
++--
+
+  Jackson 3 requires Java 17 or newer and the <<<tools.jackson.core>>>
+  dependencies listed in {{{./optional-dependencies.html}Optional Dependencies}}.
+  <<<read()>>>, <<<readObject()>>> and <<<readArray()>>> still throw
+  <<<IOException>>> for invalid JSON. Trees are mutable; each read returns a
+  fresh tree. Unescaped control characters and trailing JSON values retain the
+  Jackson 2 parsing behavior.
