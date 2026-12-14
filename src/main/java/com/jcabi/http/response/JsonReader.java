@@ -4,13 +4,15 @@
  */
 package com.jcabi.http.response;
 
-import com.fasterxml.jackson.core.json.JsonReadFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.util.Arrays;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.json.JsonReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * A tree representation views of JSON documents.
@@ -20,11 +22,13 @@ import java.util.Arrays;
 public final class JsonReader {
 
     /**
-     * Jackson's ObjectMapper. Allow unquoted control characters when
-     * parsing by default.
+     * Jackson's immutable mapper. Preserve Jackson 2 parsing defaults for
+     * control characters and trailing tokens.
      */
-    private static final ObjectMapper MAPPER = new ObjectMapper()
-        .enable(JsonReadFeature.ALLOW_UNESCAPED_CONTROL_CHARS.mappedFeature());
+    private static final JsonMapper MAPPER = JsonMapper.builder()
+        .enable(JsonReadFeature.ALLOW_UNESCAPED_CONTROL_CHARS)
+        .disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+        .build();
 
     /**
      * Response body.
@@ -75,12 +79,16 @@ public final class JsonReader {
     }
 
     /**
-     * Returns an immutable JSON node.
+     * Returns a mutable JSON node.
      *
      * @return JSON node
      * @throws IOException If the body is not a valid JSON.
      */
     public JsonNode read() throws IOException {
-        return JsonReader.MAPPER.readTree(this.body);
+        try {
+            return JsonReader.MAPPER.readTree(this.body);
+        } catch (final JacksonException err) {
+            throw new IOException(err.getMessage(), err);
+        }
     }
 }

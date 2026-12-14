@@ -96,8 +96,8 @@ final class MultipartFormBody implements RequestBody {
                 .getBytes(StandardCharsets.UTF_8);
         }
         final byte[] bytes;
-        if (value instanceof byte[]) {
-            bytes = (byte[]) value;
+        if (value instanceof byte[] binary) {
+            bytes = binary;
         } else {
             bytes = value.toString().getBytes(StandardCharsets.UTF_8);
         }
