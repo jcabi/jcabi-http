@@ -51,16 +51,22 @@ Optional Dependencies
 
 +--
 <dependency>
-  <groupId>com.fasterxml.jackson.core</groupId>
+  <groupId>tools.jackson.core</groupId>
     <artifactId>jackson-core</artifactId>
-    <version>2.7.6</version>
+    <version>3.3.0</version>
 </dependency>
 <dependency>
-  <groupId>com.fasterxml.jackson.core</groupId>
+  <groupId>tools.jackson.core</groupId>
     <artifactId>jackson-databind</artifactId>
-    <version>2.7.6</version>
+    <version>3.3.0</version>
 </dependency>
 +--
+
+  Jackson 3 requires Java 17 or newer. Its node classes are in
+  <<<tools.jackson.databind>>> (including <<<node.ArrayNode>>> and
+  <<<node.ObjectNode>>>). Code using Jackson 2 node types must update imports
+  and recompile. <<<JsonReader>>> continues to report parsing errors as
+  <<<IOException>>>, with the Jackson exception as the cause.
 
   Use of {{{./apidocs-${project.version}/com/jcabi/http/response/XmlResponse.html}<<<XmlResponse>>>}}
   will require the following dependencies, as well as the Hamcrest dependencies below:
@@ -145,20 +151,27 @@ Optional Dependencies
 +--
 
   Usage of {{{./apidocs-${project.version}/com/jcabi/http/request/ApacheRequest.html}<<<ApacheRequest>>>}}
-  will require the Apache HTTP Components dependencies:
+  will require the Apache HttpComponents 5 dependencies:
 
 +--
 <dependency>
-  <groupId>org.apache.httpcomponents</groupId>
-  <artifactId>httpcore</artifactId>
-  <version>4.3</version>
+  <groupId>org.apache.httpcomponents.core5</groupId>
+  <artifactId>httpcore5</artifactId>
+  <version>5.4.4</version>
 </dependency>
 <dependency>
-  <groupId>org.apache.httpcomponents</groupId>
-  <artifactId>httpclient</artifactId>
-  <version>4.3</version>
+  <groupId>org.apache.httpcomponents.client5</groupId>
+  <artifactId>httpclient5</artifactId>
+  <version>5.6.6</version>
 </dependency>
 +--
+
+  ApacheRequest keeps its public request API, but applications upgrading from
+  HttpComponents 4 must replace their optional dependencies with the coordinates
+  above. HttpComponents 4 and 5 can coexist on the classpath; version 4 alone
+  cannot provide the classes required by ApacheRequest. Custom SSL contexts
+  and connect/read timeouts in milliseconds remain supported. Automatic
+  redirects remain disabled; use AutoRedirectingWire to follow redirects.
 
   If you need to use {{{./apidocs-${project.version}/com/jcabi/http/response/JsoupResponse.html}<<<JsoupResponse>>>}},
   you need to import the JSoup library:

@@ -4,8 +4,8 @@
  */
 package com.jcabi.http.request;
 
-import com.fasterxml.jackson.databind.util.ClassUtil;
 import com.google.common.base.Stopwatch;
+import com.google.common.primitives.Primitives;
 import com.jcabi.aspects.Immutable;
 import com.jcabi.aspects.Loggable;
 import com.jcabi.http.ImmutableHeader;
@@ -451,7 +451,7 @@ public final class BaseRequest implements Request {
     private static Class<?> wrappedIfNeeded(final Class<?> type) {
         Class<?> arg = type;
         if (arg.isPrimitive()) {
-            arg = ClassUtil.wrapperType(arg);
+            arg = Primitives.wrap(arg);
         }
         return arg;
     }
