@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 5
     steps:
       # Never check out or execute pull request code in this privileged workflow.
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@v9
         with:
           script: |
             const repo = context.repo;
