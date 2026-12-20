@@ -25,18 +25,27 @@ String name = new JdkRequest("http://my.example.com")
 
   Method {{{./apidocs-${project.version}/com/jcabi/http/response/XmlResponse.html}<<<XmlResponse#xml()>>>}}
   converts HTTP body to an instance of class
-  {{{http://xml.jcabi.com/apidocs-0.6/com/jcabi/xml/XML.html}<<<XML>>>}}
-  from {{{http://xml.jcabi.com}jcabi-xml}} project.
+  {{{https://xml.jcabi.com/apidocs-0.37.1/com/jcabi/xml/XML.html}<<<XML>>>}}
+  from {{{https://xml.jcabi.com}jcabi-xml}} project.
 
-  Don't forget to add this dependency to your classpath:
+  Add <<<jcabi-xml>>> and <<<Saxon-HE>>> to your classpath:
 
 +--
 <dependency>
   <groupId>com.jcabi</groupId>
   <artifactId>jcabi-xml</artifactId>
-  <version>0.6</version>
+  <version>0.37.1</version>
+</dependency>
+<dependency>
+  <groupId>net.sf.saxon</groupId>
+  <artifactId>Saxon-HE</artifactId>
+  <version>12.10</version>
 </dependency>
 +--
+
+  See {{{./optional-dependencies.html}Optional Dependencies}} for the complete
+  XML assertion dependencies. Saxon-HE includes DOM support; no separate
+  <<<dom>>> classifier is required.
 
   Read also about
   {{{./apidocs-${project.version}/com/jcabi/http/response/RestResponse.html}<<<RestResponse>>>}},

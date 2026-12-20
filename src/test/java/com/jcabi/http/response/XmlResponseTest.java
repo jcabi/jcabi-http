@@ -129,4 +129,70 @@ final class XmlResponseTest {
             )
         );
     }
+
+    /**
+     * XmlResponse can evaluate scalar XPath functions with Saxon.
+     *
+     * @throws Exception If something goes wrong inside
+     */
+    @Test
+    void evaluatesScalarXpathFunctions() throws Exception {
+        MatcherAssert.assertThat(
+            "should evaluate XPath functions beyond XPath 1.0",
+            new XmlResponse(
+                new FakeRequest().withBody("<r><a>One</a><a>Two</a></r>").fetch()
+            ).xml().xpath("lower-case(string-join(/r/a, ', '))"),
+            Matchers.contains("one, two")
+        );
+    }
+
+    /**
+     * XmlResponse rejects an XPath that does not select any nodes.
+     *
+     * @throws Exception If something goes wrong inside
+     */
+    @Test
+    void rejectsMissingXpath() throws Exception {
+        final XmlResponse response = new XmlResponse(
+            new FakeRequest().withBody("<root/>").fetch()
+        );
+        Assertions.assertThrows(
+            AssertionError.class,
+            () -> response.assertXPath("/root/missing")
+        );
+    }
+
+    /**
+     * XmlResponse rejects malformed XML.
+     *
+     * @throws Exception If something goes wrong inside
+     */
+    @Test
+    void rejectsMalformedXml() throws Exception {
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> new XmlResponse(
+                new FakeRequest().withBody("<root>").fetch()
+            ).xml()
+        );
+    }
+
+    /**
+     * XmlResponse follows a link selected from a namespaced document.
+     *
+     * @throws Exception If something goes wrong inside
+     */
+    @Test
+    void followsNamespacedLink() throws Exception {
+        MatcherAssert.assertThat(
+            "should resolve the selected link against the request URI",
+            new XmlResponse(
+                new FakeRequest().withBody(
+                    "<r xmlns='urn:links'><link href='/next?item=2'/></r>"
+                ).fetch()
+            ).registerNs("links", "urn:links")
+                .rel("/links:r/links:link/@href").uri().get().toString(),
+            Matchers.equalTo("http://localhost:12345/next?item=2")
+        );
+    }
 }
