@@ -24,21 +24,27 @@ import java.util.Optional;
 import javax.net.ssl.SSLContext;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
-import org.apache.http.Header;
-import org.apache.http.HttpEntity;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpEntityEnclosingRequestBase;
-import org.apache.http.entity.BufferedHttpEntity;
-import org.apache.http.entity.InputStreamEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
+import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.auth.CredentialsProviderBuilder;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.ClientTlsStrategyBuilder;
+import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.io.entity.BufferedHttpEntity;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.http.io.entity.InputStreamEntity;
+import org.apache.hc.core5.net.URIBuilder;
+import org.apache.hc.core5.util.Timeout;
 
 /**
  * Implementation of {@link Request},
- * based on Apache HTTP client.
+ * based on Apache HttpClient 5.
  *
  * <p>The class is immutable and thread-safe.</p>
  *
@@ -63,63 +69,80 @@ public final class ApacheRequest implements Request {
             final InputStream content,
             final int connect,
             final int read) throws IOException {
+            final ClientTlsStrategyBuilder tls = ClientTlsStrategyBuilder.create()
+                .useSystemProperties();
+            req.sslContext().ifPresent(tls::setSslContext);
             final HttpClientBuilder builder = HttpClients.custom().useSystemProperties();
-            req.sslContext().ifPresent(builder::setSSLContext);
+            final URI uri = URI.create(home);
+            if (uri.getUserInfo() != null) {
+                final String[] parts = uri.getUserInfo().split(":", 2);
+                final String password;
+                if (parts.length > 1) {
+                    password = parts[1];
+                } else {
+                    password = "";
+                }
+                builder.setDefaultCredentialsProvider(
+                    CredentialsProviderBuilder.create().add(
+                        new AuthScope(uri.getHost(), uri.getPort()),
+                        parts[0], password.toCharArray()
+                    ).build()
+                );
+            }
             try (
-                CloseableHttpClient client = builder.build();
-                CloseableHttpResponse response = client.execute(
-                    this.httpRequest(
-                        home, method, headers, content,
-                        connect, read
-                    )
-                )
+                CloseableHttpClient client = builder.setConnectionManager(
+                    PoolingHttpClientConnectionManagerBuilder.create().useSystemProperties()
+                        .setTlsSocketStrategy(tls.buildClassic()).setDefaultConnectionConfig(
+                            ConnectionConfig.custom()
+                                .setConnectTimeout(Timeout.ofMilliseconds(Math.max(0, connect)))
+                                .setSocketTimeout(Timeout.ofMilliseconds(Math.max(0, read)))
+                                .build()
+                        )
+                        .build()
+                ).build()
             ) {
-                return new DefaultResponse(
-                    req,
-                    response.getStatusLine().getStatusCode(),
-                    response.getStatusLine().getReasonPhrase(),
-                    this.headers(response.getAllHeaders()),
-                    this.consume(response.getEntity())
+                return client.execute(
+                    this.httpRequest(home, method, headers, content, read),
+                    response -> new DefaultResponse(
+                        req,
+                        response.getCode(),
+                        response.getReasonPhrase(),
+                        this.headers(response.getHeaders()),
+                        this.consume(response.getEntity())
+                    )
                 );
             }
         }
 
         /*
-         * Create request.
+         * Create request without user-info, which HttpClient 5 rejects.
          * @param home Home URI
          * @param method Method to use
          * @param headers HTTP Headers to use
          * @param content Content to send
-         * @param connect Connect timeout
-         * @param read Read timeout
+         * @param read Read timeout (nonpositive values mean unlimited)
          * @return Request
          * @throws IOException If an IO Exception occurs
-         * @checkstyle ParameterNumber (6 lines)
+         * @checkstyle ParameterNumber (5 lines)
          */
-        HttpEntityEnclosingRequestBase httpRequest(final String home,
+        HttpUriRequestBase httpRequest(final String home,
             final String method,
             final Collection<Map.Entry<String, String>> headers,
             final InputStream content,
-            final int connect,
             final int read) throws IOException {
-            final HttpEntityEnclosingRequestBase req =
-                new HttpEntityEnclosingRequestBase() {
-                    @Override
-                    public String getMethod() {
-                        return method;
-                    }
-                };
+            final HttpUriRequestBase req = new HttpUriRequestBase(
+                method,
+                URI.create(new URIBuilder(URI.create(home)).setUserInfo(null).toString())
+            );
             req.setConfig(
                 RequestConfig.custom()
                     .setCircularRedirectsAllowed(false)
                     .setRedirectsEnabled(false)
-                    .setConnectTimeout(connect)
-                    .setSocketTimeout(read)
+                    .setResponseTimeout(Timeout.ofMilliseconds(Math.max(0, read)))
                     .build()
             );
-            req.setURI(URI.create(home));
             req.setEntity(
-                new BufferedHttpEntity(new InputStreamEntity(content))
+                new BufferedHttpEntity(new InputStreamEntity(content, null))
             );
             for (final Map.Entry<String, String> header : headers) {
                 req.addHeader(header.getKey(), header.getValue());
