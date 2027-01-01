@@ -37,8 +37,11 @@ import lombok.ToString;
  *
  * <p>This implementation will be enough in most situations. However,
  * sometimes you may need better tuning or an ability to fetch custom
- * HTTP methods (JDK doesn't support PATCH, for example). In this case,
- * use {@link ApacheRequest}.</p>
+ * HTTP methods. In this case, use {@link ApacheRequest}.</p>
+ *
+ * <p>The JDK rejects {@code PATCH}, so it is sent as {@code POST} with
+ * the {@code X-HTTP-Method-Override: PATCH} header. The server must
+ * support this header.</p>
  *
  * <p>The class is immutable and thread-safe.</p>
  *
@@ -74,7 +77,12 @@ public final class JdkRequest implements Request {
                 }
                 conn.setConnectTimeout(connect);
                 conn.setReadTimeout(read);
-                conn.setRequestMethod(method);
+                if (method.equals(Request.PATCH)) {
+                    conn.setRequestMethod(Request.POST);
+                    conn.setRequestProperty("X-HTTP-Method-Override", method);
+                } else {
+                    conn.setRequestMethod(method);
+                }
                 conn.setUseCaches(false);
                 conn.setInstanceFollowRedirects(false);
                 for (final Map.Entry<String, String> header : headers) {

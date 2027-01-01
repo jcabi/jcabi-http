@@ -45,8 +45,8 @@ import javax.net.ssl.SSLContext;
  * <p>You can use either ApacheRequest or JdkRequest,
  * according to your needs. JdkRequest won't require any additional
  * dependencies, while ApacheRequest will properly support all
- * possible HTTP methods (JdkRequest doesn't support {@code PATCH},
- * for example).</p>
+ * possible HTTP methods (JdkRequest sends {@code PATCH} as {@code POST}
+ * with the {@code X-HTTP-Method-Override} header, for example).</p>
  *
  * @see com.jcabi.http.request.JdkRequest
  * @see com.jcabi.http.request.ApacheRequest
