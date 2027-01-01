@@ -13,6 +13,7 @@ import com.jcabi.http.RequestURI;
 import com.jcabi.http.Response;
 import com.jcabi.http.Wire;
 import com.jcabi.immutable.Array;
+import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,6 +28,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.InflaterInputStream;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import lombok.EqualsAndHashCode;
@@ -158,7 +161,11 @@ public final class JdkRequest implements Request {
             }
             byte[] body = new byte[0];
             if (inp != null) {
-                try (InputStream is = inp; ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+                try (
+                    BufferedInputStream raw = new BufferedInputStream(inp);
+                    InputStream is = this.decoded(raw, conn.getContentEncoding());
+                    ByteArrayOutputStream os = new ByteArrayOutputStream()
+                ) {
                     final byte[] buffer = new byte[8192];
                     int bytes;
                     while (true) {
@@ -172,6 +179,32 @@ public final class JdkRequest implements Request {
                 }
             }
             return body;
+        }
+
+        /*
+         * Decode a supported HTTP content coding, unless the response is empty.
+         * @param raw Original response stream
+         * @param encoding HTTP content coding
+         * @return Decoding stream or original stream
+         * @throws IOException If reading the compressed stream fails
+         */
+        private InputStream decoded(final BufferedInputStream raw,
+            final String encoding) throws IOException {
+            final boolean gzip = "gzip".equalsIgnoreCase(encoding)
+                || "x-gzip".equalsIgnoreCase(encoding);
+            final boolean deflate = "deflate".equalsIgnoreCase(encoding);
+            raw.mark(1);
+            final boolean empty = raw.read() == -1;
+            raw.reset();
+            final InputStream result;
+            if (empty || !gzip && !deflate) {
+                result = raw;
+            } else if (gzip) {
+                result = new GZIPInputStream(raw);
+            } else {
+                result = new InflaterInputStream(raw);
+            }
+            return result;
         }
     };
 
