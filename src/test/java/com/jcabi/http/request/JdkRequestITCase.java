@@ -4,6 +4,11 @@
  */
 package com.jcabi.http.request;
 
+import com.jcabi.http.Request;
+import com.jcabi.http.mock.MkAnswer;
+import com.jcabi.http.mock.MkContainer;
+import com.jcabi.http.mock.MkGrizzlyContainer;
+import com.jcabi.http.mock.MkQueryMatchers;
 import jakarta.ws.rs.HttpMethod;
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -116,6 +121,34 @@ final class JdkRequestITCase {
                 )
             )
         );
+    }
+
+    /**
+     * JdkRequest sends PATCH as POST with the method override header.
+     *
+     * @throws Exception If something goes wrong inside
+     */
+    @Test
+    void sendsPatchWithOverrideHeader() throws Exception {
+        try (MkContainer container = new MkGrizzlyContainer()) {
+            container.next(new MkAnswer.Simple("")).start();
+            final String body = "{\"name\":\"Jeff\"}";
+            new JdkRequest(container.home())
+                .method(Request.PATCH)
+                .body().set(body).back()
+                .fetch();
+            MatcherAssert.assertThat(
+                "should have the override header and the body",
+                container.take(),
+                Matchers.allOf(
+                    MkQueryMatchers.hasHeader(
+                        "X-Http-Method-Override",
+                        Matchers.contains(Request.PATCH)
+                    ),
+                    MkQueryMatchers.hasBody(Matchers.equalTo(body))
+                )
+            );
+        }
     }
 
     private static Throwable thrown(final Class<? extends Throwable> type,
